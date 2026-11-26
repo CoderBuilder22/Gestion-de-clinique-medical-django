@@ -1,0 +1,83 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Clinic{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="mb-4">
+        <h2>Clinic Dashboard</h2>
+        <p class="text-muted">
+            Welcome to your clinic management system.
+        </p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row g-4">
+
+        <div class="col-md-3">
+            <div class="card dashboard-card shadow-sm">
+                <div class="card-body">
+                    <h6>Patients</h6>
+                    <h2>120</h2>
+                    <p class="text-muted">Total patients</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card dashboard-card shadow-sm">
+                <div class="card-body">
+                    <h6>Doctors</h6>
+                    <h2>15</h2>
+                    <p class="text-muted">Available doctors</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card dashboard-card shadow-sm">
+                <div class="card-body">
+                    <h6>Appointments</h6>
+                    <h2>32</h2>
+                    <p class="text-muted">Today's appointments</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card dashboard-card shadow-sm">
+                <div class="card-body">
+                    <h6>Revenue</h6>
+                    <h2>2500 DT</h2>
+                    <p class="text-muted">Monthly revenue</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mt-5">
+
+        <h4>Quick Actions</h4>
+
+        <a href="#" class="btn btn-primary">
+            Add Patient
+        </a>
+
+        <a href="#" class="btn btn-success">
+            Add Doctor
+        </a>
+
+        <a href="#" class="btn btn-info">
+            New Appointment
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
