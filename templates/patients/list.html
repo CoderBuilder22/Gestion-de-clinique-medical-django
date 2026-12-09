@@ -1,0 +1,77 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Patients{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <h2>Patient Management</h2>
+
+    <a href="{% url 'add_patient' %}" class="btn btn-primary">
+        Add Patient
+    </a>
+
+</div>
+
+<div class="table-container">
+
+    <table class="table table-hover">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Age</th>
+                <th>Address</th>
+                <th>Phone</th>
+                <th>Medical History</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for patient in patients %}
+
+            <tr>
+                <td>{{ patient.patient_id }}</td>
+                <td>{{ patient.first_name }}</td>
+                <td>{{ patient.last_name }}</td>
+                <td>{{ patient.age }}</td>
+                <td>{{ patient.address }}</td>
+                <td>{{ patient.phone }}</td>
+                <td>{{ patient.medical_history|default:"-" }}</td>
+
+                <td>
+                    <a href="{% url 'edit_patient' patient.patient_id %}"
+                       class="btn btn-warning btn-sm">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'delete_patient' patient.patient_id %}"
+                       class="btn btn-danger btn-sm">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="8" class="text-center">
+                    No patients registered.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

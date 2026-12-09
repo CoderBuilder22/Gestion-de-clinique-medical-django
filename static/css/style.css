@@ -1,30 +1,109 @@
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 body {
-    background-color: #f5f7fb;
+    background-color: #f4f6f9;
     font-family: Arial, sans-serif;
+    color: #333;
+}
+
+.navbar {
+    background-color: #123b65;
+    padding: 15px;
 }
 
 .navbar-brand {
-    font-weight: bold;
     font-size: 22px;
-}
-
-.dashboard-card {
-    border: none;
-    border-radius: 12px;
-    transition: transform 0.2s;
-}
-
-.dashboard-card:hover {
-    transform: translateY(-5px);
-}
-
-.dashboard-card h2 {
-    color: #0d6efd;
     font-weight: bold;
 }
 
-.dashboard-card h6 {
-    color: #555;
+.nav-link {
+    color: white !important;
+    margin-left: 15px;
+}
+
+.nav-link:hover {
+    color: #80c4ff !important;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.page-header h2 {
+    color: #123b65;
     font-weight: bold;
+}
+
+.table-container,
+.form-container {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.table thead th {
+    background-color: #123b65;
+    color: white;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+    padding: 12px;
+}
+
+.form-container {
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+.form-container h2 {
+    color: #123b65;
+    margin-bottom: 25px;
+}
+
+.form-control {
+    margin-top: 5px;
+}
+
+.form-container p {
+    margin-bottom: 15px;
+}
+
+.btn-primary {
+    background-color: #123b65;
+    border-color: #123b65;
+}
+
+.btn-primary:hover {
+    background-color: #0b2948;
+}
+
+.footer {
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    color: #777;
+}
+
+@media (max-width: 768px) {
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
 }
