@@ -79,6 +79,18 @@ body {
     margin-bottom: 15px;
 }
 
+.form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.form-fields label {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
 .btn-primary {
     background-color: #123b65;
     border-color: #123b65;
@@ -93,6 +105,39 @@ body {
     padding: 25px;
     margin-top: 50px;
     color: #777;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f4f6f9;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    background-color: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.login-container h2 {
+    text-align: center;
+    color: #123b65;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.login-container .form-control {
+    padding: 11px;
+}
+
+.login-container .btn-primary {
+    margin-top: 10px;
+    padding: 11px;
 }
 
 @media (max-width: 768px) {

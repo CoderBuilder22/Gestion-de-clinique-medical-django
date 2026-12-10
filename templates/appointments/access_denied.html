@@ -1,0 +1,22 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Access Denied{% endblock %}
+
+{% block content %}
+
+<div class="form-container text-center">
+
+    <h2>Access Denied</h2>
+
+    <p>
+        You are not authorized to access this page.
+    </p>
+
+    <a href="{% url 'login' %}" class="btn btn-primary">
+        Back to Login
+    </a>
+
+</div>
+
+{% endblock %}

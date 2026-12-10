@@ -13,14 +13,69 @@
 
         {% csrf_token %}
 
-        {{ form.as_p }}
+        <h4>Personal Information</h4>
+
+        <div class="form-fields">
+
+            <label>First Name</label>
+            {{ form.first_name }}
+            {{ form.first_name.errors }}
+
+            <label>Last Name</label>
+            {{ form.last_name }}
+            {{ form.last_name.errors }}
+
+            <label>Age</label>
+            {{ form.age }}
+            {{ form.age.errors }}
+
+            <label>Address</label>
+            {{ form.address }}
+            {{ form.address.errors }}
+
+            <label>Phone</label>
+            {{ form.phone }}
+            {{ form.phone.errors }}
+
+            <label>Medical History</label>
+            {{ form.medical_history }}
+            {{ form.medical_history.errors }}
+
+        </div>
+
+        {% if is_registration %}
+
+            <hr>
+
+            <h4>Account Information</h4>
+
+            <div class="form-fields">
+
+                <label>Username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+
+                <label>Email</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+
+                <label>Password</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+
+                <label>Confirm Password</label>
+                {{ form.confirm_password }}
+                {{ form.confirm_password.errors }}
+
+            </div>
+
+        {% endif %}
 
         <button type="submit" class="btn btn-primary">
             Save
         </button>
 
-        <a href="{% url 'patient_list' %}"
-           class="btn btn-secondary">
+        <a href="{% url 'patient_list' %}" class="btn btn-secondary">
             Cancel
         </a>
 
