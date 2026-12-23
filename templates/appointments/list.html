@@ -9,9 +9,15 @@
 
     <h2>My Appointments</h2>
 
-    <a href="{% url 'add_appointment' %}" class="btn btn-primary">
-        Add Appointment
-    </a>
+    <div>
+        <a href="{% url 'medical_record_list' %}" class="btn btn-success">
+            Medical Records
+        </a>
+
+        <a href="{% url 'add_appointment' %}" class="btn btn-primary">
+            Add Appointment
+        </a>
+    </div>
 
 </div>
 

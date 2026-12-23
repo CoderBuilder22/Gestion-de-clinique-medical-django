@@ -7,11 +7,11 @@ urlpatterns = [
 
     path('', include('core.urls')),
     
-
     path('doctors/', include('doctors.urls')),
 
     path('patients/', include('patients.urls')),
 
     path('appointments/', include('appointments.urls')),
 
+    path('medical-records/', include('medical_records.urls')),
 ]

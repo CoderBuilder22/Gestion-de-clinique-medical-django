@@ -1,0 +1,74 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>My Medical Records</h2>
+
+    <a href="{% url 'add_medical_record' %}" class="btn btn-primary mb-3">
+        Create Medical Record
+    </a>
+
+    {% if records %}
+
+        <table class="table table-bordered table-striped">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Observations</th>
+                    <th>Treatment</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                    <tr>
+                        <td>{{ record.record_id }}</td>
+
+                        <td>
+                            {{ record.patient.first_name }}
+                            {{ record.patient.last_name }}
+                        </td>
+
+                        <td>{{ record.observations }}</td>
+
+                        <td>{{ record.treatment }}</td>
+
+                        <td>{{ record.created_at|date:"d/m/Y H:i" }}</td>
+
+                        <td>
+                            <a href="{% url 'edit_medical_record' record.record_id %}"
+                               class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'delete_medical_record' record.record_id %}"
+                               class="btn btn-danger btn-sm">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    {% else %}
+
+        <p>No medical records available.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,18 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h2>Access Denied</h2>
+
+    <p>You are not authorized to access medical records.</p>
+
+    <a href="{% url 'home' %}" class="btn btn-primary">
+        Back to Login
+    </a>
+
+</div>
+
+{% endblock %}
