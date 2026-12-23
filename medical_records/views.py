@@ -2,8 +2,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 
-from .models import MedicalRecord
-from .forms import MedicalRecordForm
+from .models import MedicalRecord, Prescription
+from .forms import MedicalRecordForm, PrescriptionForm
 
 
 def get_doctor(request):
@@ -26,7 +26,11 @@ def medical_record_list(request):
 
     records = MedicalRecord.objects.filter(
         doctor=doctor
-    ).select_related('patient', 'doctor')
+    ).select_related(
+        'patient', 'doctor'
+    ).prefetch_related(
+        'prescriptions'
+    )
 
     return render(request, 'medical_records/list.html', {
         'records': records
@@ -107,5 +111,128 @@ def delete_medical_record(request, id):
         return redirect('medical_record_list')
 
     return render(request, 'medical_records/confirm_delete.html', {
+        'record': record
+    })
+
+
+@login_required
+def prescription_list(request, record_id):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    record = get_object_or_404(
+        MedicalRecord,
+        record_id=record_id,
+        doctor=doctor
+    )
+
+    prescriptions = record.prescriptions.all()
+
+    return render(request, 'medical_records/prescription_list.html', {
+        'record': record,
+        'prescriptions': prescriptions
+    })
+
+
+@login_required
+def add_prescription(request, record_id):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    record = get_object_or_404(
+        MedicalRecord,
+        record_id=record_id,
+        doctor=doctor
+    )
+
+    form = PrescriptionForm(request.POST or None)
+
+    if request.method == 'POST' and form.is_valid():
+
+        prescription = form.save(commit=False)
+        prescription.medical_record = record
+        prescription.save()
+
+        return redirect('prescription_list', record_id=record_id)
+
+    return render(request, 'medical_records/prescription_form.html', {
+        'form': form,
+        'record': record,
+        'title': 'Add Prescription'
+    })
+
+
+@login_required
+def edit_prescription(request, record_id, id):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    record = get_object_or_404(
+        MedicalRecord,
+        record_id=record_id,
+        doctor=doctor
+    )
+
+    prescription = get_object_or_404(
+        Prescription,
+        prescription_id=id,
+        medical_record=record
+    )
+
+    form = PrescriptionForm(
+        request.POST or None,
+        instance=prescription
+    )
+
+    if request.method == 'POST' and form.is_valid():
+
+        form.save()
+
+        return redirect('prescription_list', record_id=record_id)
+
+    return render(request, 'medical_records/prescription_form.html', {
+        'form': form,
+        'record': record,
+        'title': 'Edit Prescription'
+    })
+
+
+@login_required
+def delete_prescription(request, record_id, id):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    record = get_object_or_404(
+        MedicalRecord,
+        record_id=record_id,
+        doctor=doctor
+    )
+
+    prescription = get_object_or_404(
+        Prescription,
+        prescription_id=id,
+        medical_record=record
+    )
+
+    if request.method == 'POST':
+
+        prescription.delete()
+
+        return redirect('prescription_list', record_id=record_id)
+
+    return render(request, 'medical_records/prescription_confirm_delete.html', {
+        'prescription': prescription,
         'record': record
     })

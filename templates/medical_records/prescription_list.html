@@ -1,0 +1,84 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Prescriptions{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Prescriptions</h2>
+
+    <p>
+        Medical Record: #{{ record.record_id }} |
+        Patient:
+        {{ record.patient.first_name }}
+        {{ record.patient.last_name }}
+    </p>
+
+    <a href="{% url 'add_prescription' record.record_id %}"
+       class="btn btn-primary mb-3">
+        Add Prescription
+    </a>
+
+    <a href="{% url 'medical_record_list' %}"
+       class="btn btn-secondary mb-3">
+        Back to Medical Records
+    </a>
+
+    {% if prescriptions %}
+
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Medication</th>
+                <th>Dosage</th>
+                <th>Duration</th>
+                <th>Instructions</th>
+                <th>Prescribed At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for prescription in prescriptions %}
+
+            <tr>
+                <td>{{ prescription.prescription_id }}</td>
+                <td>{{ prescription.medication_name }}</td>
+                <td>{{ prescription.dosage }}</td>
+                <td>{{ prescription.duration }}</td>
+                <td>{{ prescription.instructions|default:"-" }}</td>
+                <td>{{ prescription.prescribed_at|date:"d/m/Y" }}</td>
+
+                <td>
+                    <a href="{% url 'edit_prescription' record.record_id prescription.prescription_id %}"
+                       class="btn btn-warning btn-sm">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'delete_prescription' record.record_id prescription.prescription_id %}"
+                       class="btn btn-danger btn-sm">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <p>No prescriptions available for this medical record.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

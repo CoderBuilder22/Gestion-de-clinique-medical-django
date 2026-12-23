@@ -1,0 +1,35 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Prescription Form{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>{{ title }}</h2>
+
+    <p>
+        Medical Record: #{{ record.record_id }}
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary">
+            Save Prescription
+        </button>
+
+        <a href="{% url 'prescription_list' record.record_id %}"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
