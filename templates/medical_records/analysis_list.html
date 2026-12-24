@@ -56,18 +56,29 @@
 
                     <td>{{ analysis.result }}</td>
 
-                    <td>{{ analysis.analysis_date|date:"d/m/Y" }}</td>
+                    <td>
+                        {{ analysis.analysis_date|date:"d/m/Y" }}
+                    </td>
 
                     <td>
-                        <a href="{% url 'edit_medical_analysis' analysis.analysis_id %}"
-                           class="btn btn-warning btn-sm">
-                            Edit
-                        </a>
+                        <div class="d-flex flex-column gap-2">
 
-                        <a href="{% url 'delete_medical_analysis' analysis.analysis_id %}"
-                           class="btn btn-danger btn-sm">
-                            Delete
-                        </a>
+                            <a href="{% url 'edit_medical_analysis' analysis.analysis_id %}"
+                               class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'delete_medical_analysis' analysis.analysis_id %}"
+                               class="btn btn-danger btn-sm">
+                                Delete
+                            </a>
+
+                            <a href="{% url 'export_medical_analysis_pdf' analysis.analysis_id %}"
+                               class="btn btn-success btn-sm">
+                                Export PDF
+                            </a>
+
+                        </div>
                     </td>
                 </tr>
 

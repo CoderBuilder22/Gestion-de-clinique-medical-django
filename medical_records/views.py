@@ -1,10 +1,27 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 
 from .models import MedicalRecord, Prescription , MedicalAnalysis
 from .forms import MedicalRecordForm, PrescriptionForm , MedicalAnalysisForm
 
+# Libraries export for generating a PDF
+from io import BytesIO
+from xml.sax.saxutils import escape
+
+from django.http import HttpResponse
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import cm
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle
+)
 
 def get_doctor(request):
 
@@ -335,3 +352,167 @@ def delete_medical_analysis(request, id):
         'analysis': analysis
     })
 
+
+@login_required
+def export_medical_analysis_pdf(request, id):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    analysis = get_object_or_404(
+        MedicalAnalysis.objects.select_related(
+            'patient',
+            'medical_record',
+            'medical_record__patient',
+            'medical_record__doctor'
+        ),
+        analysis_id=id,
+        medical_record__doctor=doctor
+    )
+
+    patient = analysis.patient
+    record = analysis.medical_record
+
+    # Verify that the patient belongs to the medical record
+    if patient.patient_id != record.patient_id:
+        return HttpResponse(
+            "Invalid patient and medical record association.",
+            status=400
+        )
+
+    buffer = BytesIO()
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm
+    )
+
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle(
+        'ReportTitle',
+        parent=styles['Title'],
+        alignment=TA_CENTER,
+        textColor=colors.HexColor('#172b4d'),
+        fontSize=20,
+        spaceAfter=20
+    )
+
+    section_style = ParagraphStyle(
+        'SectionTitle',
+        parent=styles['Heading2'],
+        textColor=colors.HexColor('#172b4d'),
+        fontSize=13,
+        spaceBefore=12,
+        spaceAfter=8
+    )
+
+    normal_style = styles['BodyText']
+
+    elements = []
+
+    def safe_text(value):
+        return escape(
+            str(value if value not in (None, '') else 'N/A')
+        ).replace('\n', '<br/>')
+
+    def create_section(title, data):
+
+        elements.append(
+            Paragraph(title, section_style)
+        )
+
+        table_data = []
+
+        for label, value in data:
+
+            table_data.append([
+                Paragraph(f"<b>{label}</b>", normal_style),
+                Paragraph(safe_text(value), normal_style)
+            ])
+
+        table = Table(
+            table_data,
+            colWidths=[5 * cm, 11 * cm]
+        )
+
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1),
+             colors.HexColor('#f0f3f7')),
+
+            ('GRID', (0, 0), (-1, -1),
+             0.5, colors.HexColor('#cccccc')),
+
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+
+            ('PADDING', (0, 0), (-1, -1), 8),
+        ]))
+
+        elements.append(table)
+        elements.append(Spacer(1, 12))
+
+    # Report title
+    elements.append(
+        Paragraph("MEDICAL ANALYSIS REPORT", title_style)
+    )
+
+    elements.append(
+        Paragraph(
+            f"Analysis ID: {analysis.analysis_id}",
+            normal_style
+        )
+    )
+
+    elements.append(Spacer(1, 15))
+
+    # 1. Patient Information
+    create_section("1. Patient Information", [
+        ("Patient ID", patient.patient_id),
+        ("Patient Name",
+         f"{patient.first_name} {patient.last_name}"),
+        ("Age", patient.age),
+        ("Address", patient.address),
+        ("Phone Number", patient.phone),
+    ])
+
+    # 2. Medical Record Information
+    create_section("2. Medical Record Information", [
+        ("Record ID", record.record_id),
+        ("Doctor Name", record.doctor.name),
+        ("Observations", record.observations),
+        ("Treatment", record.treatment),
+        ("Creation Date",
+         record.created_at.strftime("%d/%m/%Y %H:%M")),
+    ])
+
+    # 3. Medical Analysis
+    create_section("3. Medical Analysis", [
+        ("Analysis ID", analysis.analysis_id),
+        ("Analysis Type", analysis.analysis_type),
+        ("Result", analysis.result),
+        ("Analysis Date",
+         analysis.analysis_date.strftime("%d/%m/%Y")),
+    ])
+
+    document.build(elements)
+
+    pdf = buffer.getvalue()
+    buffer.close()
+
+    response = HttpResponse(
+        pdf,
+        content_type='application/pdf'
+    )
+
+    response['Content-Disposition'] = (
+        f'attachment; filename="medical_analysis_'
+        f'{analysis.analysis_id}.pdf"'
+    )
+
+    return response

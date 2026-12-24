@@ -62,4 +62,10 @@ urlpatterns = [
         name='delete_medical_analysis'
     ),
 
+    path(
+        'analyses/<int:id>/export-pdf/',
+        views.export_medical_analysis_pdf,
+        name='export_medical_analysis_pdf'
+    ),
+
 ]
