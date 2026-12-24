@@ -1,10 +1,11 @@
-
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 
 from .forms import LoginForm
 
+from appointments.models import Appointment
+from medical_records.models import MedicalRecord, MedicalAnalysis
 
 def user_login(request):
 
@@ -43,17 +44,50 @@ def dashboard(request):
     if profile.role == 'doctor':
         return redirect('appointment_list')
 
-    elif profile.role == 'patient':
+    if profile.role == 'patient':
+
+        patient = profile.patient
+
+        if patient is None:
+            return render(
+                request,
+                'registration/access_denied.html'
+            )
+
+        appointments = Appointment.objects.filter(
+            patient=patient
+        ).select_related('doctor').order_by('-date', '-time')
+
+        records = MedicalRecord.objects.filter(
+            patient=patient
+        ).select_related(
+            'doctor'
+        ).prefetch_related(
+            'prescriptions'
+        ).order_by('-created_at')
+
+        analyses = MedicalAnalysis.objects.filter(
+            patient=patient
+        ).select_related(
+            'medical_record',
+            'medical_record__doctor'
+        ).order_by('-analysis_date')
+
         return render(
             request,
-            'registration/patient_dashboard.html'
+            'patients/patient_dashboard.html',
+            {
+                'patient': patient,
+                'appointments': appointments,
+                'records': records,
+                'analyses': analyses,
+            }
         )
 
     return render(
         request,
         'registration/access_denied.html'
     )
-
 
 @login_required
 def user_logout(request):
