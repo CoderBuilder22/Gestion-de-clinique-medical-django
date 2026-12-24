@@ -52,3 +52,30 @@ class Prescription(models.Model):
 
     def __str__(self):
         return f"Prescription {self.prescription_id} - {self.medication_name}"
+
+
+    
+class MedicalAnalysis(models.Model):
+
+    analysis_id = models.AutoField(primary_key=True)
+
+    patient = models.ForeignKey(
+        Patient,
+        on_delete=models.CASCADE,
+        related_name='medical_analyses'
+    )
+
+    medical_record = models.ForeignKey(
+        MedicalRecord,
+        on_delete=models.CASCADE,
+        related_name='analyses'
+    )
+
+    analysis_type = models.CharField(max_length=200)
+
+    result = models.TextField()
+
+    analysis_date = models.DateField()
+
+    def __str__(self):
+        return f"Analysis {self.analysis_id} - {self.analysis_type}"

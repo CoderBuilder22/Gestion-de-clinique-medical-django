@@ -1,0 +1,36 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Delete Medical Analysis{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Delete Medical Analysis</h2>
+
+    <p>
+        Are you sure you want to delete the analysis
+        "{{ analysis.analysis_type }}" for
+        {{ analysis.patient.first_name }}
+        {{ analysis.patient.last_name }}?
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            Confirm Delete
+        </button>
+
+        <a href="{% url 'medical_analysis_list' %}"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

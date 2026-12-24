@@ -1,0 +1,97 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Medical Analyses{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h2>Medical Analyses</h2>
+
+        <a href="{% url 'add_medical_analysis' %}"
+           class="btn btn-primary">
+            Add Medical Analysis
+        </a>
+
+    </div>
+
+    {% if analyses %}
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-striped">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Medical Record</th>
+                    <th>Analysis Type</th>
+                    <th>Result</th>
+                    <th>Analysis Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for analysis in analyses %}
+
+                <tr>
+                    <td>{{ analysis.analysis_id }}</td>
+
+                    <td>
+                        {{ analysis.patient.first_name }}
+                        {{ analysis.patient.last_name }}
+                    </td>
+
+                    <td>
+                        #{{ analysis.medical_record.record_id }}
+                    </td>
+
+                    <td>{{ analysis.analysis_type }}</td>
+
+                    <td>{{ analysis.result }}</td>
+
+                    <td>{{ analysis.analysis_date|date:"d/m/Y" }}</td>
+
+                    <td>
+                        <a href="{% url 'edit_medical_analysis' analysis.analysis_id %}"
+                           class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
+
+                        <a href="{% url 'delete_medical_analysis' analysis.analysis_id %}"
+                           class="btn btn-danger btn-sm">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p class="alert alert-info">
+        No medical analyses available.
+    </p>
+
+    {% endif %}
+
+    <a href="{% url 'medical_record_list' %}"
+       class="btn btn-secondary mt-2">
+        Back to Medical Records
+    </a>
+
+</div>
+
+{% endblock %}

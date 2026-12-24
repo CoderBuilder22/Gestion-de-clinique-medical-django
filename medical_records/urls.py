@@ -36,4 +36,30 @@ urlpatterns = [
         views.delete_prescription,
         name='delete_prescription'
     ),
+
+
+    path(
+        'analyses/',
+        views.medical_analysis_list,
+        name='medical_analysis_list'
+    ),
+
+    path(
+        'analyses/add/',
+        views.add_medical_analysis,
+        name='add_medical_analysis'
+    ),
+
+    path(
+        'analyses/edit/<int:id>/',
+        views.edit_medical_analysis,
+        name='edit_medical_analysis'
+    ),
+
+    path(
+        'analyses/delete/<int:id>/',
+        views.delete_medical_analysis,
+        name='delete_medical_analysis'
+    ),
+
 ]

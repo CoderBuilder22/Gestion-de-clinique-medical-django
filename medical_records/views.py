@@ -2,8 +2,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 
-from .models import MedicalRecord, Prescription
-from .forms import MedicalRecordForm, PrescriptionForm
+from .models import MedicalRecord, Prescription , MedicalAnalysis
+from .forms import MedicalRecordForm, PrescriptionForm , MedicalAnalysisForm
 
 
 def get_doctor(request):
@@ -236,3 +236,102 @@ def delete_prescription(request, record_id, id):
         'prescription': prescription,
         'record': record
     })
+
+
+@login_required
+def medical_analysis_list(request):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    analyses = MedicalAnalysis.objects.filter(
+        medical_record__doctor=doctor
+    ).select_related(
+        'patient', 'medical_record'
+    )
+
+    return render(request, 'medical_records/analysis_list.html', {
+        'analyses': analyses
+    })
+
+
+@login_required
+def add_medical_analysis(request):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    form = MedicalAnalysisForm(
+        request.POST or None,
+        doctor=doctor
+    )
+
+    if request.method == 'POST' and form.is_valid():
+
+        analysis = form.save()
+        return redirect('medical_analysis_list')
+
+    return render(request, 'medical_records/analysis_form.html', {
+        'form': form,
+        'title': 'Add Medical Analysis'
+    })
+
+
+@login_required
+def edit_medical_analysis(request, id):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    analysis = get_object_or_404(
+        MedicalAnalysis,
+        analysis_id=id,
+        medical_record__doctor=doctor
+    )
+
+    form = MedicalAnalysisForm(
+        request.POST or None,
+        instance=analysis,
+        doctor=doctor
+    )
+
+    if request.method == 'POST' and form.is_valid():
+
+        form.save()
+        return redirect('medical_analysis_list')
+
+    return render(request, 'medical_records/analysis_form.html', {
+        'form': form,
+        'title': 'Edit Medical Analysis'
+    })
+
+
+@login_required
+def delete_medical_analysis(request, id):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    analysis = get_object_or_404(
+        MedicalAnalysis,
+        analysis_id=id,
+        medical_record__doctor=doctor
+    )
+
+    if request.method == 'POST':
+
+        analysis.delete()
+        return redirect('medical_analysis_list')
+
+    return render(request, 'medical_records/analysis_confirm_delete.html', {
+        'analysis': analysis
+    })
+

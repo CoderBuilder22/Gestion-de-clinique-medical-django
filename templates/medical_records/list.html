@@ -11,10 +11,15 @@
 
         <h2>My Medical Records</h2>
 
-        <a href="{% url 'add_medical_record' %}"
-           class="btn btn-primary">
-            Create Medical Record
-        </a>
+        <div>
+            <a href="{% url 'medical_analysis_list' %}" class="btn btn-success">
+                Medical Analyses
+            </a>
+
+            <a href="{% url 'add_medical_record' %}" class="btn btn-primary">
+                Create Medical Record
+            </a>
+        </div>
 
     </div>
 
@@ -41,7 +46,6 @@
                 {% for record in records %}
 
                 <tr>
-
                     <td>{{ record.record_id }}</td>
 
                     <td>
@@ -53,12 +57,9 @@
 
                     <td>{{ record.treatment }}</td>
 
-                    <td>
-                        {{ record.created_at|date:"d/m/Y H:i" }}
-                    </td>
+                    <td>{{ record.created_at|date:"d/m/Y H:i" }}</td>
 
                     <td>
-
                         <div class="d-flex flex-column gap-2">
 
                             <a href="{% url 'add_prescription' record.record_id %}"
@@ -68,16 +69,13 @@
 
                             <a href="{% url 'prescription_list' record.record_id %}"
                                class="btn btn-success btn-sm">
-                                View Prescriptions
-                                ({{ record.prescriptions.count }})
+                                View Prescriptions ({{ record.prescriptions.count }})
                             </a>
 
                         </div>
-
                     </td>
 
                     <td>
-
                         <div class="d-flex flex-column gap-2">
 
                             <a href="{% url 'edit_medical_record' record.record_id %}"
@@ -91,7 +89,6 @@
                             </a>
 
                         </div>
-
                     </td>
 
                 </tr>
