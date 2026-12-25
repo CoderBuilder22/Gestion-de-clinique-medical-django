@@ -1,3 +1,4 @@
+
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -5,7 +6,8 @@ from django.contrib.auth.decorators import login_required
 from .forms import LoginForm
 
 from appointments.models import Appointment
-from medical_records.models import MedicalRecord, MedicalAnalysis
+from medical_records.models import MedicalRecord, MedicalAnalysis , Prescription
+
 
 def user_login(request):
 
@@ -17,7 +19,6 @@ def user_login(request):
     if request.method == 'POST' and form.is_valid():
 
         user = form.get_user()
-
         login(request, user)
 
         return redirect('dashboard')
@@ -41,10 +42,51 @@ def dashboard(request):
             'registration/access_denied.html'
         )
 
+    # DOCTOR DASHBOARD
     if profile.role == 'doctor':
-        return redirect('appointment_list')
 
-    if profile.role == 'patient':
+        doctor = profile.doctor
+
+        if doctor is None:
+            return render(
+                request,
+                'registration/access_denied.html'
+            )
+
+        appointments = Appointment.objects.filter(
+            doctor=doctor
+        ).select_related(
+            'patient'
+        ).order_by('-date', '-time')
+
+        records = MedicalRecord.objects.filter(
+            doctor=doctor
+        ).select_related(
+            'patient'
+        ).prefetch_related(
+            'prescriptions'
+        ).order_by('-created_at')
+
+        analyses = MedicalAnalysis.objects.filter(
+            medical_record__doctor=doctor
+        ).select_related(
+            'patient',
+            'medical_record'
+        ).order_by('-analysis_date')
+
+        return render(
+            request,
+            'doctors/doctor_dashboard.html',
+            {
+                'doctor': doctor,
+                'appointments': appointments,
+                'records': records,
+                'analyses': analyses,
+            }
+        )
+
+    # PATIENT DASHBOARD
+    elif profile.role == 'patient':
 
         patient = profile.patient
 
@@ -56,7 +98,9 @@ def dashboard(request):
 
         appointments = Appointment.objects.filter(
             patient=patient
-        ).select_related('doctor').order_by('-date', '-time')
+        ).select_related(
+            'doctor'
+        ).order_by('-date', '-time')
 
         records = MedicalRecord.objects.filter(
             patient=patient
@@ -88,6 +132,7 @@ def dashboard(request):
         request,
         'registration/access_denied.html'
     )
+
 
 @login_required
 def user_logout(request):

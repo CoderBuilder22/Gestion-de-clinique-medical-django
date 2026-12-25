@@ -155,6 +155,25 @@ def prescription_list(request, record_id):
 
 
 @login_required
+def all_prescriptions(request):
+
+    doctor = get_doctor(request)
+
+    if doctor is None:
+        return render(request, 'medical_records/access_denied.html')
+
+    prescriptions = Prescription.objects.filter(
+        medical_record__doctor=doctor
+    ).select_related(
+        'medical_record',
+        'medical_record__patient'
+    ).order_by('-prescribed_at')
+
+    return render(request, 'medical_records/all_prescriptions.html', {
+        'prescriptions': prescriptions
+    })
+
+@login_required
 def add_prescription(request, record_id):
 
     doctor = get_doctor(request)
