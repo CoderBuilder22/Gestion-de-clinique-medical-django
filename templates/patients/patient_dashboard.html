@@ -10,24 +10,61 @@
     <h2>Welcome, {{ patient.first_name }} {{ patient.last_name }}</h2>
     <p class="text-muted">Your personal medical dashboard</p>
 
+    <!-- Medical AI Assistant -->
+    <div class="card mb-4 border-success">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap">
+
+            <div>
+                <h4 class="text-success">
+                    <i class="fas fa-robot"></i> Medical AI Assistant
+                </h4>
+
+                <p class="text-muted mb-0">
+                    Ask questions about your medical records, prescriptions,
+                    analyses and general health information.
+                </p>
+            </div>
+
+            <a href="{% url 'chatbot' %}" class="btn btn-success mt-2">
+                <i class="fas fa-comments"></i> Chat with AI
+            </a>
+
+        </div>
+    </div>
+
     <!-- Patient Information -->
     <div class="card mb-4">
+
         <div class="card-header">
             <h4>My Personal Information</h4>
         </div>
 
         <div class="card-body">
+
             <p><strong>Patient ID:</strong> {{ patient.patient_id }}</p>
-            <p><strong>Full Name:</strong> {{ patient.first_name }} {{ patient.last_name }}</p>
+
+            <p>
+                <strong>Full Name:</strong>
+                {{ patient.first_name }} {{ patient.last_name }}
+            </p>
+
             <p><strong>Age:</strong> {{ patient.age }}</p>
+
             <p><strong>Address:</strong> {{ patient.address }}</p>
+
             <p><strong>Phone:</strong> {{ patient.phone }}</p>
-            <p><strong>Medical History:</strong> {{ patient.medical_history|default:"No medical history" }}</p>
+
+            <p>
+                <strong>Medical History:</strong>
+                {{ patient.medical_history|default:"No medical history" }}
+            </p>
+
         </div>
     </div>
 
     <!-- Appointments -->
     <div class="card mb-4">
+
         <div class="card-header">
             <h4>My Appointments</h4>
         </div>
@@ -35,6 +72,7 @@
         <div class="card-body table-responsive">
 
             <table class="table table-bordered table-striped">
+
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -47,7 +85,9 @@
                 </thead>
 
                 <tbody>
+
                     {% for appointment in appointments %}
+
                     <tr>
                         <td>{{ appointment.appointment_id }}</td>
                         <td>{{ appointment.doctor.name }}</td>
@@ -56,14 +96,19 @@
                         <td>{{ appointment.status }}</td>
                         <td>{{ appointment.reason }}</td>
                     </tr>
+
                     {% empty %}
+
                     <tr>
                         <td colspan="6" class="text-center">
                             No appointments available.
                         </td>
                     </tr>
+
                     {% endfor %}
+
                 </tbody>
+
             </table>
 
         </div>
@@ -71,6 +116,7 @@
 
     <!-- Medical Records -->
     <div class="card mb-4">
+
         <div class="card-header">
             <h4>My Medical Records</h4>
         </div>
@@ -83,7 +129,10 @@
 
                 <h5>Medical Record #{{ record.record_id }}</h5>
 
-                <p><strong>Doctor:</strong> {{ record.doctor.name }}</p>
+                <p>
+                    <strong>Doctor:</strong>
+                    {{ record.doctor.name }}
+                </p>
 
                 <p><strong>Observations:</strong></p>
                 <p>{{ record.observations }}</p>
@@ -100,7 +149,9 @@
                 <h6 class="mt-3">Prescriptions</h6>
 
                 <div class="table-responsive">
+
                     <table class="table table-sm table-bordered">
+
                         <thead>
                             <tr>
                                 <th>Medication</th>
@@ -112,7 +163,9 @@
                         </thead>
 
                         <tbody>
+
                             {% for prescription in record.prescriptions.all %}
+
                             <tr>
                                 <td>{{ prescription.medication_name }}</td>
                                 <td>{{ prescription.dosage }}</td>
@@ -120,15 +173,21 @@
                                 <td>{{ prescription.instructions|default:"-" }}</td>
                                 <td>{{ prescription.prescribed_at|date:"d/m/Y" }}</td>
                             </tr>
+
                             {% empty %}
+
                             <tr>
                                 <td colspan="5" class="text-center">
                                     No prescriptions available.
                                 </td>
                             </tr>
+
                             {% endfor %}
+
                         </tbody>
+
                     </table>
+
                 </div>
 
             </div>
@@ -146,6 +205,7 @@
 
     <!-- Medical Analyses -->
     <div class="card mb-4">
+
         <div class="card-header">
             <h4>My Medical Analyses</h4>
         </div>
@@ -170,15 +230,9 @@
 
                     <tr>
                         <td>{{ analysis.analysis_id }}</td>
-
-                        <td>
-                            #{{ analysis.medical_record.record_id }}
-                        </td>
-
+                        <td>#{{ analysis.medical_record.record_id }}</td>
                         <td>{{ analysis.analysis_type }}</td>
-
                         <td>{{ analysis.result }}</td>
-
                         <td>{{ analysis.analysis_date|date:"d/m/Y" }}</td>
                     </tr>
 

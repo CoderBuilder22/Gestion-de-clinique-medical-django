@@ -1,0 +1,106 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Medical AI Assistant{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/chatbot.css' %}">
+
+<div class="chatbot-container" id="chatbot"
+     data-send-url="{% url 'send_message' %}">
+
+    <div class="chatbot-header">
+
+        <div class="assistant-info">
+            <div class="assistant-avatar">✚</div>
+
+            <div>
+                <h2>Medical Assistant</h2>
+                <span class="online-status">
+                    <span class="status-dot"></span>
+                    AI Assistant Online
+                </span>
+            </div>
+        </div>
+
+        <button type="button" id="new-chat" class="new-chat-btn">
+            + New Chat
+        </button>
+
+    </div>
+
+    <div class="chatbot-body">
+
+        <div class="chat-welcome" id="welcome-message">
+            <div class="welcome-icon">✚</div>
+
+            <h2>Hello! How can I help you?</h2>
+
+            <p>
+                I'm your medical AI assistant. You can ask me about
+                your medical records, prescriptions, analyses,
+                appointments and general health information.
+            </p>
+
+            <div class="suggestion-list">
+
+                <button class="suggestion-btn" type="button">
+                    What medications have been prescribed to me?
+                </button>
+
+                <button class="suggestion-btn" type="button">
+                    Explain my latest medical analysis.
+                </button>
+
+                <button class="suggestion-btn" type="button">
+                    What is written in my medical history?
+                </button>
+
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages"></div>
+
+        <div class="typing-indicator" id="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+            <small>Medical Assistant is thinking...</small>
+        </div>
+
+    </div>
+
+    <div class="chatbot-footer">
+
+        <form id="chat-form">
+
+            {% csrf_token %}
+
+            <textarea
+                id="message-input"
+                placeholder="Ask your medical question..."
+                rows="1"
+                maxlength="4000"
+                required
+            ></textarea>
+
+            <button type="submit" id="send-btn">
+                ➤
+            </button>
+
+        </form>
+
+        <p class="disclaimer">
+            AI-generated information is not a medical diagnosis.
+            Always consult your doctor for medical decisions.
+        </p>
+
+    </div>
+
+</div>
+
+<script src="{% static 'js/chatbot.js' %}" defer></script>
+
+{% endblock %}

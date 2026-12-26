@@ -14,4 +14,6 @@ urlpatterns = [
     path('appointments/', include('appointments.urls')),
 
     path('medical-records/', include('medical_records.urls')),
+
+    path('chatbot/', include('chatbot.urls')),
 ]

@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'appointments',
     'billing',
     'medical_records',
+    'chatbot',
 ]
 
 MIDDLEWARE = [
