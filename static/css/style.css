@@ -140,6 +140,27 @@ body {
   padding: 11px;
 }
 
+
+.form-container input[type="email"],
+.form-container input[type="password"] {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    margin-top: 5px;
+}
+
+.form-container input:focus {
+    outline: none;
+    border-color: #123b65;
+    box-shadow: 0 0 5px rgba(18, 59, 101, 0.2);
+}
+
+.form-container .errorlist {
+    color: red;
+    font-size: 14px;
+}
+
 @media (max-width: 768px) {
   .page-header {
     flex-direction: column;
