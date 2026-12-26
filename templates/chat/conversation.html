@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}Conversation{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+
+<div class="container mt-4 chat-page">
+
+    <div class="chat-header">
+
+        <a href="{% url 'conversation_list' %}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+
+        <div class="chat-contact">
+
+            {% if profile.role == 'patient' %}
+
+                <div class="chat-avatar">
+                    <i class="fas fa-user-md"></i>
+                </div>
+
+                <div>
+                    <h5>Dr. {{ conversation.doctor.name }}</h5>
+                    <small>{{ conversation.doctor.specialty }}</small>
+                </div>
+
+            {% else %}
+
+                <div class="chat-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <div>
+                    <h5>
+                        {{ conversation.patient.first_name }}
+                        {{ conversation.patient.last_name }}
+                    </h5>
+                    <small>Patient</small>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="chat-container">
+
+        <div id="messages-container"
+             class="messages-container"
+             data-url="{% url 'conversation_messages' conversation.conversation_id %}"
+             data-current-user-id="{{ request.user.id }}">
+
+            {% for message in messages %}
+
+            <div class="message-row {% if message.sender_id == request.user.id %}sent{% else %}received{% endif %}">
+
+                <div class="message-bubble">
+
+                    <p>{{ message.content }}</p>
+
+                    <small>
+                        {{ message.timestamp|date:"d/m/Y H:i" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div id="empty-message" class="empty-chat">
+                <i class="fas fa-comments fa-2x"></i>
+                <p>No messages yet. Start the conversation!</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <form id="message-form" class="message-form">
+
+            {% csrf_token %}
+
+            <input
+                type="text"
+                id="message-input"
+                name="content"
+                placeholder="Type your message..."
+                maxlength="5000"
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit" id="send-button">
+                <i class="fas fa-paper-plane"></i>
+                Send
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="{% static 'js/chat.js' %}"></script>
+
+{% endblock %}

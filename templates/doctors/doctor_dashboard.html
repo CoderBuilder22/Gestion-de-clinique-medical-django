@@ -1,234 +1,253 @@
+{% extends 'base.html' %} 
 
-{% extends 'base.html' %}
-
-{% block title %}Doctor Dashboard{% endblock %}
+{% block title %}Doctor Dashboard{% endblock %} 
 
 {% block content %}
 
 <div class="container-fluid mt-4 doctor-dashboard">
+  <div class="dashboard-header mb-4">
+    <h2>Welcome, Dr. {{ doctor.name }}</h2>
+    <p>Doctor Dashboard - {{ doctor.specialty }}</p>
+  </div>
 
-    <div class="dashboard-header mb-4">
-        <h2>Welcome, Dr. {{ doctor.name }}</h2>
-        <p>Doctor Dashboard - {{ doctor.specialty }}</p>
+  <!-- DASHBOARD NAVIGATION -->
+  <nav
+    class="nav nav-pills nav-fill bg-white shadow-sm rounded p-3 mb-4 gap-2 flex-wrap"
+  >
+    <a
+      class="nav-link bg-primary text-white"
+      href="{% url 'appointment_list' %}"
+    >
+      Appointments
+    </a>
+
+    <a
+      class="nav-link bg-primary text-white"
+      href="{% url 'medical_record_list' %}"
+    >
+      Medical Records
+    </a>
+
+    <a
+      class="nav-link bg-primary text-white"
+      href="{% url 'medical_analysis_list' %}"
+    >
+      Medical Analyses
+    </a>
+
+    <a
+      class="nav-link bg-primary text-white"
+      href="{% url 'conversation_list' %}"
+    >
+      Messages
+    </a>
+  </nav>
+
+  <!-- APPOINTMENTS -->
+  <section id="appointments" class="dashboard-section">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>Appointments</h3>
+
+      <a href="{% url 'add_appointment' %}" class="btn btn-primary">
+        Add Appointment
+      </a>
     </div>
 
-    <!-- DASHBOARD NAVIGATION -->
-    <nav class="nav nav-pills nav-fill bg-white shadow-sm rounded p-3 mb-4 gap-2 flex-wrap">
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Reason</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
 
-        <a class="nav-link active bg-primary text-white" href="{% url 'appointment_list' %}">
-            Appointments
-        </a>
+        <tbody>
+          {% for appointment in appointments %}
+          <tr>
+            <td>{{ appointment.appointment_id }}</td>
+            <td>{{ appointment.patient }}</td>
+            <td>{{ appointment.date|date:"d/m/Y" }}</td>
+            <td>{{ appointment.time }}</td>
+            <td>{{ appointment.status }}</td>
+            <td>{{ appointment.reason }}</td>
 
-        <a class="nav-link active bg-primary text-white" href="{% url 'medical_record_list' %}">
-            Medical Records
-        </a>
+            <td>
+              <div class="action-buttons">
+                <a
+                  href="{% url 'edit_appointment' appointment.appointment_id %}"
+                  class="btn btn-warning btn-sm"
+                >
+                  Edit
+                </a>
 
-        <a class="nav-link active bg-primary text-white" href="{% url 'medical_analysis_list' %}">
-            Medical Analyses
-        </a>
+                <a
+                  href="{% url 'delete_appointment' appointment.appointment_id %}"
+                  class="btn btn-danger btn-sm"
+                >
+                  Delete
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center">No appointments available.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-    </nav>
+  <hr />
 
-    <!-- APPOINTMENTS -->
-    <section id="appointments" class="dashboard-section">
+  <!-- MEDICAL RECORDS -->
+  <section id="medical-records" class="dashboard-section">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>Medical Records</h3>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3>Appointments</h3>
+      <a href="{% url 'add_medical_record' %}" class="btn btn-primary">
+        Add Medical Record
+      </a>
+    </div>
 
-            <a href="{% url 'add_appointment' %}" class="btn btn-primary">
-                Add Appointment
-            </a>
-        </div>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Patient</th>
+            <th>Observations</th>
+            <th>Treatment</th>
+            <th>Created At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
 
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped">
+        <tbody>
+          {% for record in records %}
+          <tr>
+            <td>{{ record.record_id }}</td>
+            <td>{{ record.patient }}</td>
+            <td>{{ record.observations }}</td>
+            <td>{{ record.treatment }}</td>
+            <td>{{ record.created_at|date:"d/m/Y" }}</td>
 
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Patient</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Status</th>
-                        <th>Reason</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+            <td>
+              <div class="action-buttons">
+                <a
+                  href="{% url 'edit_medical_record' record.record_id %}"
+                  class="btn btn-warning btn-sm"
+                >
+                  Edit
+                </a>
 
-                <tbody>
-                    {% for appointment in appointments %}
-                    <tr>
-                        <td>{{ appointment.appointment_id }}</td>
-                        <td>{{ appointment.patient }}</td>
-                        <td>{{ appointment.date|date:"d/m/Y" }}</td>
-                        <td>{{ appointment.time }}</td>
-                        <td>{{ appointment.status }}</td>
-                        <td>{{ appointment.reason }}</td>
+                <a
+                  href="{% url 'delete_medical_record' record.record_id %}"
+                  class="btn btn-danger btn-sm"
+                >
+                  Delete
+                </a>
 
-                        <td>
-                            <div class="action-buttons">
-                                <a href="{% url 'edit_appointment' appointment.appointment_id %}" class="btn btn-warning btn-sm">
-                                    Edit
-                                </a>
+                <a
+                  href="{% url 'prescription_list' record.record_id %}"
+                  class="btn btn-success btn-sm"
+                >
+                  Prescriptions
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center">
+              No medical records available.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-                                <a href="{% url 'delete_appointment' appointment.appointment_id %}" class="btn btn-danger btn-sm">
-                                    Delete
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="7" class="text-center">
-                            No appointments available.
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
+  <hr />
 
-            </table>
-        </div>
+  <!-- MEDICAL ANALYSES -->
+  <section id="medical-analyses" class="dashboard-section">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>Medical Analyses</h3>
 
-    </section>
+      <a href="{% url 'add_medical_analysis' %}" class="btn btn-primary">
+        Add Medical Analysis
+      </a>
+    </div>
 
-    <hr>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Patient</th>
+            <th>Medical Record</th>
+            <th>Analysis Type</th>
+            <th>Result</th>
+            <th>Analysis Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
 
-    <!-- MEDICAL RECORDS -->
-    <section id="medical-records" class="dashboard-section">
+        <tbody>
+          {% for analysis in analyses %}
+          <tr>
+            <td>{{ analysis.analysis_id }}</td>
+            <td>{{ analysis.patient }}</td>
+            <td>#{{ analysis.medical_record.record_id }}</td>
+            <td>{{ analysis.analysis_type }}</td>
+            <td>{{ analysis.result }}</td>
+            <td>{{ analysis.analysis_date|date:"d/m/Y" }}</td>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3>Medical Records</h3>
+            <td>
+              <div class="action-buttons">
+                <a
+                  href="{% url 'edit_medical_analysis' analysis.analysis_id %}"
+                  class="btn btn-warning btn-sm"
+                >
+                  Edit
+                </a>
 
-            <a href="{% url 'add_medical_record' %}" class="btn btn-primary">
-                Add Medical Record
-            </a>
-        </div>
+                <a
+                  href="{% url 'delete_medical_analysis' analysis.analysis_id %}"
+                  class="btn btn-danger btn-sm"
+                >
+                  Delete
+                </a>
 
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped">
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Patient</th>
-                        <th>Observations</th>
-                        <th>Treatment</th>
-                        <th>Created At</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for record in records %}
-                    <tr>
-                        <td>{{ record.record_id }}</td>
-                        <td>{{ record.patient }}</td>
-                        <td>{{ record.observations }}</td>
-                        <td>{{ record.treatment }}</td>
-                        <td>{{ record.created_at|date:"d/m/Y" }}</td>
-
-                        <td>
-                            <div class="action-buttons">
-
-                                <a href="{% url 'edit_medical_record' record.record_id %}" class="btn btn-warning btn-sm">
-                                    Edit
-                                </a>
-
-                                <a href="{% url 'delete_medical_record' record.record_id %}" class="btn btn-danger btn-sm">
-                                    Delete
-                                </a>
-
-                                <a href="{% url 'prescription_list' record.record_id %}" class="btn btn-success btn-sm">
-                                    Prescriptions
-                                </a>
-
-                            </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="6" class="text-center">
-                            No medical records available.
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-
-            </table>
-        </div>
-
-    </section>
-
-    <hr>
-
-    <!-- MEDICAL ANALYSES -->
-    <section id="medical-analyses" class="dashboard-section">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3>Medical Analyses</h3>
-
-            <a href="{% url 'add_medical_analysis' %}" class="btn btn-primary">
-                Add Medical Analysis
-            </a>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped">
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Patient</th>
-                        <th>Medical Record</th>
-                        <th>Analysis Type</th>
-                        <th>Result</th>
-                        <th>Analysis Date</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for analysis in analyses %}
-                    <tr>
-                        <td>{{ analysis.analysis_id }}</td>
-                        <td>{{ analysis.patient }}</td>
-                        <td>#{{ analysis.medical_record.record_id }}</td>
-                        <td>{{ analysis.analysis_type }}</td>
-                        <td>{{ analysis.result }}</td>
-                        <td>{{ analysis.analysis_date|date:"d/m/Y" }}</td>
-
-                        <td>
-                            <div class="action-buttons">
-
-                                <a href="{% url 'edit_medical_analysis' analysis.analysis_id %}" class="btn btn-warning btn-sm">
-                                    Edit
-                                </a>
-
-                                <a href="{% url 'delete_medical_analysis' analysis.analysis_id %}" class="btn btn-danger btn-sm">
-                                    Delete
-                                </a>
-
-                                <a href="{% url 'export_medical_analysis_pdf' analysis.analysis_id %}" class="btn btn-success btn-sm">
-                                    Export PDF
-                                </a>
-
-                            </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="7" class="text-center">
-                            No medical analyses available.
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-
-            </table>
-        </div>
-
-    </section>
-
+                <a
+                  href="{% url 'export_medical_analysis_pdf' analysis.analysis_id %}"
+                  class="btn btn-success btn-sm"
+                >
+                  Export PDF
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center">
+              No medical analyses available.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
 
 {% endblock %}

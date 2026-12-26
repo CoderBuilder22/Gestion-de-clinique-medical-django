@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'billing',
     'medical_records',
     'chatbot',
+    'chat',
 ]
 
 MIDDLEWARE = [
