@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from .models import Appointment
 from .forms import AppointmentForm
 
+from django.db.models import Count, Q
 
 def get_doctor(request):
     profile = request.user.profile
@@ -12,6 +13,9 @@ def get_doctor(request):
         return None
 
     return profile.doctor
+
+
+from django.db.models import Count, Q
 
 
 @login_required
@@ -24,10 +28,20 @@ def appointment_list(request):
 
     appointments = Appointment.objects.filter(
         doctor=doctor
-    ).select_related('patient', 'doctor')
+    ).select_related(
+        'patient'
+    ).order_by('-date', '-time')
+
+    status_counts = appointments.aggregate(
+        pending=Count('appointment_id', filter=Q(status='Pending')),
+        confirmed=Count('appointment_id', filter=Q(status='Confirmed')),
+        cancelled=Count('appointment_id', filter=Q(status='Cancelled')),
+        completed=Count('appointment_id', filter=Q(status='Completed')),
+    )
 
     return render(request, 'appointments/list.html', {
-        'appointments': appointments
+        'appointments': appointments,
+        'status_counts': status_counts,
     })
 
 

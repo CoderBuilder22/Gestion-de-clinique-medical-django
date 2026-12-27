@@ -1,102 +1,125 @@
 
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Medical Analyses{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/medical_lists.css' %}">
+{% endblock %}
+
 {% block content %}
 
-<div class="container mt-4">
+<div class="medical-page">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-header">
 
-        <h2>Medical Analyses</h2>
+        <div>
+            <h2>My Medical Analyses</h2>
+            <p>Manage and review patient medical analyses.</p>
+        </div>
 
-        <a href="{% url 'add_medical_analysis' %}"
-           class="btn btn-primary">
+        <a href="{% url 'add_medical_analysis' %}" class="btn-create">
+            <i class="bi bi-plus-circle"></i>
             Add Medical Analysis
         </a>
 
     </div>
 
-    {% if analyses %}
 
-    <div class="table-responsive">
+    <div class="medical-table-section">
 
-        <table class="table table-bordered table-striped">
+        <div class="table-responsive">
 
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Patient</th>
-                    <th>Medical Record</th>
-                    <th>Analysis Type</th>
-                    <th>Result</th>
-                    <th>Analysis Date</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+            <table class="table medical-table">
 
-            <tbody>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Medical Record</th>
+                        <th>Analysis Type</th>
+                        <th>Result</th>
+                        <th>Analysis Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
 
-                {% for analysis in analyses %}
+                <tbody>
 
-                <tr>
-                    <td>{{ analysis.analysis_id }}</td>
+                    {% for analysis in analyses %}
 
-                    <td>
-                        {{ analysis.patient.first_name }}
-                        {{ analysis.patient.last_name }}
-                    </td>
+                    <tr>
 
-                    <td>
-                        #{{ analysis.medical_record.record_id }}
-                    </td>
+                        <td class="medical-id">
+                            #{{ analysis.analysis_id }}
+                        </td>
 
-                    <td>{{ analysis.analysis_type }}</td>
+                        <td class="medical-patient">
+                            {{ analysis.patient.first_name }}
+                            {{ analysis.patient.last_name }}
+                        </td>
 
-                    <td>{{ analysis.result }}</td>
+                        <td>
+                            #{{ analysis.medical_record.record_id }}
+                        </td>
 
-                    <td>
-                        {{ analysis.analysis_date|date:"d/m/Y" }}
-                    </td>
+                        <td>
+                            {{ analysis.analysis_type }}
+                        </td>
 
-                    <td>
-                        <div class="d-flex flex-column gap-2">
+                        <td class="medical-description">
+                            {{ analysis.result }}
+                        </td>
 
-                            <a href="{% url 'edit_medical_analysis' analysis.analysis_id %}"
-                               class="btn btn-warning btn-sm">
-                                Edit
-                            </a>
+                        <td>
+                            {{ analysis.analysis_date|date:"d/m/Y" }}
+                        </td>
 
-                            <a href="{% url 'delete_medical_analysis' analysis.analysis_id %}"
-                               class="btn btn-danger btn-sm">
-                                Delete
-                            </a>
+                        <td>
+                            <div class="medical-action-group">
 
-                            <a href="{% url 'export_medical_analysis_pdf' analysis.analysis_id %}"
-                               class="btn btn-success btn-sm">
-                                Export PDF
-                            </a>
+                                <a href="{% url 'edit_medical_analysis' analysis.analysis_id %}"
+                                   class="btn btn-warning btn-sm">
+                                    <i class="bi bi-pencil"></i>
+                                    Edit
+                                </a>
 
-                        </div>
-                    </td>
-                </tr>
+                                <a href="{% url 'delete_medical_analysis' analysis.analysis_id %}"
+                                   class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                    Delete
+                                </a>
 
-                {% endfor %}
+                                <a href="{% url 'export_medical_analysis_pdf' analysis.analysis_id %}"
+                                   class="btn btn-success btn-sm">
+                                    <i class="bi bi-file-pdf"></i>
+                                    Export PDF
+                                </a>
 
-            </tbody>
+                            </div>
+                        </td>
 
-        </table>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="medical-empty">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                            <p>No medical analyses available.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
 
     </div>
-
-    {% else %}
-
-    <p class="alert alert-info">
-        No medical analyses available.
-    </p>
-
-    {% endif %}
 
 </div>
 

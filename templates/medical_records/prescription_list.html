@@ -1,83 +1,150 @@
 
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Prescriptions{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/medical_lists.css' %}">
+{% endblock %}
+
 {% block content %}
 
-<div class="container mt-4">
+<div class="medical-page">
 
-    <h2>Prescriptions</h2>
+    <div class="page-header">
 
-    <p>
-        Medical Record: #{{ record.record_id }} |
-        Patient:
-        {{ record.patient.first_name }}
-        {{ record.patient.last_name }}
-    </p>
+        <div>
+            <h2>Prescriptions</h2>
 
-    <a href="{% url 'add_prescription' record.record_id %}"
-       class="btn btn-primary mb-3">
-        Add Prescription
-    </a>
+            <p>
+                Manage prescriptions for this medical record.
+            </p>
+        </div>
 
-    <a href="{% url 'medical_record_list' %}"
-       class="btn btn-secondary mb-3">
-        Back to Medical Records
-    </a>
+        <div class="prescription-page-actions">
 
-    {% if prescriptions %}
+            <a href="{% url 'add_prescription' record.record_id %}"
+               class="btn-create">
+                <i class="bi bi-plus-circle"></i>
+                Add Prescription
+            </a>
 
-    <table class="table table-bordered table-striped">
+            <a href="{% url 'medical_record_list' %}"
+               class="btn-secondary-action">
+                <i class="bi bi-arrow-left"></i>
+                Back to Medical Records
+            </a>
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Medication</th>
-                <th>Dosage</th>
-                <th>Duration</th>
-                <th>Instructions</th>
-                <th>Prescribed At</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        </div>
 
-        <tbody>
+    </div>
 
-            {% for prescription in prescriptions %}
 
-            <tr>
-                <td>{{ prescription.prescription_id }}</td>
-                <td>{{ prescription.medication_name }}</td>
-                <td>{{ prescription.dosage }}</td>
-                <td>{{ prescription.duration }}</td>
-                <td>{{ prescription.instructions|default:"-" }}</td>
-                <td>{{ prescription.prescribed_at|date:"d/m/Y" }}</td>
+    <div class="prescription-page-info">
 
-                <td>
-                    <a href="{% url 'edit_prescription' record.record_id prescription.prescription_id %}"
-                       class="btn btn-warning btn-sm">
-                        Edit
-                    </a>
+        <span>
+            <strong>Medical Record:</strong>
+            #{{ record.record_id }}
+        </span>
 
-                    <a href="{% url 'delete_prescription' record.record_id prescription.prescription_id %}"
-                       class="btn btn-danger btn-sm">
-                        Delete
-                    </a>
-                </td>
-            </tr>
+        <span>
+            <strong>Patient:</strong>
+            {{ record.patient.first_name }}
+            {{ record.patient.last_name }}
+        </span>
 
-            {% endfor %}
+    </div>
 
-        </tbody>
 
-    </table>
+    <div class="medical-table-section">
 
-    {% else %}
+        <div class="table-responsive">
 
-    <p>No prescriptions available for this medical record.</p>
+            <table class="table medical-table">
 
-    {% endif %}
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Medication</th>
+                        <th>Dosage</th>
+                        <th>Duration</th>
+                        <th>Instructions</th>
+                        <th>Prescribed At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for prescription in prescriptions %}
+
+                    <tr>
+
+                        <td class="medical-id">
+                            #{{ prescription.prescription_id }}
+                        </td>
+
+                        <td class="medical-patient">
+                            {{ prescription.medication_name }}
+                        </td>
+
+                        <td>
+                            {{ prescription.dosage }}
+                        </td>
+
+                        <td>
+                            {{ prescription.duration }}
+                        </td>
+
+                        <td class="medical-description">
+                            {{ prescription.instructions|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ prescription.prescribed_at|date:"d/m/Y" }}
+                        </td>
+
+                        <td>
+
+                            <div class="medical-action-group">
+
+                                <a href="{% url 'edit_prescription' record.record_id prescription.prescription_id %}"
+                                   class="btn btn-warning btn-sm">
+                                    <i class="bi bi-pencil"></i>
+                                    Edit
+                                </a>
+
+                                <a href="{% url 'delete_prescription' record.record_id prescription.prescription_id %}"
+                                   class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                    Delete
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="medical-empty">
+                            <i class="bi bi-capsule"></i>
+                            <p>No prescriptions available for this medical record.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
 
 </div>
 

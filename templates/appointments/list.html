@@ -1,85 +1,326 @@
-
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Appointments{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/appointment_schedule.css' %}">
+{% endblock %}
+
+{% block title %}My Appointments{% endblock %}
 
 {% block content %}
 
-<div class="page-header">
+<!-- PAGE HEADER -->
 
-    <h2>My Appointments</h2>
+<div class="dashboard-header appointment-page-header">
 
     <div>
-        <a href="{% url 'add_appointment' %}" class="btn btn-primary">
-            Add Appointment
-        </a>
+        <h2>My Appointments</h2>
+        <p>Manage your appointments and view your schedule.</p>
+    </div>
+
+    <a href="{% url 'add_appointment' %}" class="btn btn-add">
+        <i class="bi bi-plus-circle"></i> Add Appointment
+    </a>
+
+</div>
+
+
+<!-- APPOINTMENT STATISTICS -->
+
+<div class="row g-3 statistics-row">
+
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card appointment-status-pending">
+
+            <div class="stat-icon">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+
+            <div>
+                <h3>{{ status_counts.pending }}</h3>
+                <p>Pending</p>
+                <small>Waiting for confirmation</small>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card appointment-status-confirmed">
+
+            <div class="stat-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+
+            <div>
+                <h3>{{ status_counts.confirmed }}</h3>
+                <p>Confirmed</p>
+                <small>Confirmed appointments</small>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card appointment-status-cancelled">
+
+            <div class="stat-icon">
+                <i class="bi bi-calendar-x"></i>
+            </div>
+
+            <div>
+                <h3>{{ status_counts.cancelled }}</h3>
+                <p>Cancelled</p>
+                <small>Cancelled appointments</small>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card appointment-status-completed">
+
+            <div class="stat-icon">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div>
+                <h3>{{ status_counts.completed }}</h3>
+                <p>Completed</p>
+                <small>Finished appointments</small>
+            </div>
+
+        </div>
     </div>
 
 </div>
 
-<div class="table-container">
 
-    <table class="table table-hover">
+<!-- APPOINTMENTS TABLE -->
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Patient</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Status</th>
-                <th>Reason</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+<div class="dashboard-section">
 
-        <tbody>
+    <div class="section-header">
 
-            {% for appointment in appointments %}
+        <div>
+            <h3>
+                <i class="bi bi-calendar2-week"></i>
+                Appointments List
+            </h3>
 
-            <tr>
-                <td>{{ appointment.appointment_id }}</td>
+            <p>All your scheduled appointments.</p>
+        </div>
 
-                <td>
-                    {{ appointment.patient.first_name }}
-                    {{ appointment.patient.last_name }}
-                </td>
+    </div>
 
-                <td>{{ appointment.date }}</td>
 
-                <td>{{ appointment.time }}</td>
+    <div class="table-responsive dashboard-table">
 
-                <td>{{ appointment.status }}</td>
+        <table class="table table-hover">
 
-                <td>{{ appointment.reason }}</td>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-                <td>
-                    <a href="{% url 'edit_appointment' appointment.appointment_id %}"
-                       class="btn btn-warning btn-sm">
-                        Edit
-                    </a>
+            <tbody>
 
-                    <a href="{% url 'delete_appointment' appointment.appointment_id %}"
-                       class="btn btn-danger btn-sm">
-                        Delete
-                    </a>
-                </td>
-            </tr>
+                {% for appointment in appointments %}
 
-            {% empty %}
+                <tr>
 
-            <tr>
-                <td colspan="7" class="text-center">
-                    No appointments found.
-                </td>
-            </tr>
+                    <td>{{ appointment.appointment_id }}</td>
 
-            {% endfor %}
+                    <td>
+                        {{ appointment.patient.first_name }}
+                        {{ appointment.patient.last_name }}
+                    </td>
 
-        </tbody>
+                    <td>{{ appointment.date|date:"M d, Y" }}</td>
 
-    </table>
+                    <td>{{ appointment.time|time:"g:i A" }}</td>
+
+                    <td>
+                        <span class="appointment-badge status-{{ appointment.status|lower }}">
+                            {{ appointment.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ appointment.reason }}</td>
+
+                    <td class="appointment-actions">
+
+                        <a href="{% url 'edit_appointment' appointment.appointment_id %}"
+                           class="btn btn-warning btn-sm">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+
+                        <a href="{% url 'delete_appointment' appointment.appointment_id %}"
+                           class="btn btn-danger btn-sm">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty-table">
+                        No appointments found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
 
 </div>
 
+
+<!-- APPOINTMENT SCHEDULE -->
+
+<div class="dashboard-section appointment-schedule">
+
+    <div class="section-header">
+
+        <div>
+            <h3>
+                <i class="bi bi-calendar3"></i>
+                Appointment Schedule
+            </h3>
+
+            <p>View your appointments by date.</p>
+        </div>
+
+    </div>
+
+
+    <div class="schedule-container">
+
+        <!-- CALENDAR -->
+
+        <div class="calendar-container">
+
+            <div class="calendar-header">
+
+                <button type="button" id="prevMonth" class="calendar-nav">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <h4 id="calendarMonth"></h4>
+
+                <button type="button" id="nextMonth" class="calendar-nav">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+            </div>
+
+
+            <div class="calendar-weekdays">
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+                <div>Sun</div>
+            </div>
+
+
+            <div class="calendar-days" id="calendarDays"></div>
+
+
+            <div class="calendar-legend">
+
+                <span>
+                    <i class="legend-dot pending-dot"></i>
+                    Pending
+                </span>
+
+                <span>
+                    <i class="legend-dot confirmed-dot"></i>
+                    Confirmed
+                </span>
+
+                <span>
+                    <i class="legend-dot cancelled-dot"></i>
+                    Cancelled
+                </span>
+
+                <span>
+                    <i class="legend-dot completed-dot"></i>
+                    Completed
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- SELECTED DATE APPOINTMENTS -->
+
+        <div class="schedule-details">
+
+            <h4>
+                <i class="bi bi-calendar-event"></i>
+                <span id="selectedDateTitle">Select a date</span>
+            </h4>
+
+            <div id="selectedAppointments">
+
+                <p class="schedule-empty">
+                    Select a date to see its appointments.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- APPOINTMENT DATA FOR JAVASCRIPT -->
+
+<div id="appointmentData" hidden>
+
+    {% for appointment in appointments %}
+
+    <div class="appointment-data"
+
+         data-date="{{ appointment.date|date:'Y-m-d' }}"
+         data-time="{{ appointment.time|time:'g:i A' }}"
+         data-patient="{{ appointment.patient.first_name }} {{ appointment.patient.last_name }}"
+         data-status="{{ appointment.status }}"
+         data-reason="{{ appointment.reason }}"
+         data-id="{{ appointment.appointment_id }}">
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{% static 'js/appointment_schedule.js' %}"></script>
 {% endblock %}

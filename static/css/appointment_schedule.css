@@ -1,0 +1,336 @@
+.appointment-schedule {
+    background: white;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+    border: 1px solid #edf0f4;
+}
+
+.appointment-schedule .section-header {
+    margin-bottom: 25px;
+}
+
+.schedule-container {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 25px;
+    align-items: start;
+}
+
+/* CALENDAR */
+
+.calendar-container {
+    background: #fff;
+    border: 1px solid #edf0f4;
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.calendar-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.calendar-header h4 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: bold;
+    color: #243447;
+    text-align: center;
+}
+
+.calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: #e2f4eb;
+    color: #08734c;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+.calendar-nav:hover {
+    background: #105b42;
+    color: white;
+}
+
+/* WEEKDAYS AND DAYS GRID */
+
+.calendar-weekdays,
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+}
+
+.calendar-weekdays {
+    margin-bottom: 10px;
+}
+
+.calendar-weekdays div {
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #758397;
+    padding: 10px 0;
+}
+
+/* DAY BUTTONS */
+
+.calendar-days .calendar-day {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    min-height: 65px;
+    padding: 8px 2px;
+    border: 1px solid #edf0f4;
+    border-radius: 9px;
+    background: white;
+    color: #344054;
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.calendar-days .calendar-day:hover {
+    background: #eaf6f0;
+    border-color: #13835c;
+}
+
+.calendar-days .empty-day {
+    border: none;
+    background: transparent;
+    cursor: default;
+    pointer-events: none;
+}
+
+.day-number {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.calendar-days .calendar-day.today {
+    border: 2px solid #16875f;
+}
+
+.calendar-days .calendar-day.selected-day {
+    background: #105b42;
+    border-color: #105b42;
+    color: white;
+}
+
+.calendar-days .calendar-day.selected-day .day-number {
+    color: white;
+}
+
+/* APPOINTMENT INDICATORS */
+
+.day-indicators {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.pending-dot {
+    background: #e9a23b;
+}
+
+.confirmed-dot {
+    background: #16875f;
+}
+
+.cancelled-dot {
+    background: #dc3545;
+}
+
+.completed-dot {
+    background: #3487e8;
+}
+
+.day-count {
+    font-size: 10px;
+    color: #758397;
+}
+
+.selected-day .day-count {
+    color: white;
+}
+
+/* CALENDAR LEGEND */
+
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 22px;
+    padding-top: 15px;
+    border-top: 1px solid #edf0f4;
+}
+
+.calendar-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #758397;
+}
+
+/* SELECTED DATE APPOINTMENTS */
+
+.schedule-details {
+    background: #f8fafc;
+    border: 1px solid #edf0f4;
+    border-radius: 12px;
+    padding: 20px;
+    min-height: 250px;
+}
+
+.schedule-details h4 {
+    font-size: 17px;
+    font-weight: bold;
+    color: #243447;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e8edf2;
+}
+
+.schedule-details h4 i {
+    color: #13835c;
+    margin-right: 7px;
+}
+
+.schedule-appointment {
+    background: white;
+    border: 1px solid #edf0f4;
+    border-left: 4px solid #16875f;
+    border-radius: 9px;
+    padding: 15px;
+    margin-bottom: 12px;
+}
+
+.schedule-appointment-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.schedule-appointment-top strong {
+    font-size: 13px;
+    color: #243447;
+}
+
+.appointment-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff1d6;
+    color: #b7791f;
+}
+
+.status-confirmed {
+    background: #d9f4e9;
+    color: #087c53;
+}
+
+.status-cancelled {
+    background: #ffe1e4;
+    color: #c82333;
+}
+
+.status-completed {
+    background: #e0edff;
+    color: #2474d5;
+}
+
+.schedule-time {
+    font-size: 12px;
+    color: #16875f;
+    margin-bottom: 7px;
+}
+
+.schedule-reason {
+    font-size: 12px;
+    color: #758397;
+    margin-bottom: 0;
+}
+
+.schedule-empty {
+    text-align: center;
+    color: #98a2b3;
+    font-size: 13px;
+    padding: 30px 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 992px) {
+    .schedule-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .appointment-schedule {
+        padding: 15px;
+    }
+
+    .calendar-container {
+        padding: 10px;
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+        gap: 3px;
+    }
+
+    .calendar-days .calendar-day {
+        min-height: 52px;
+        font-size: 12px;
+    }
+
+    .calendar-legend {
+        gap: 10px;
+    }
+
+    .calendar-header h4 {
+        font-size: 16px;
+    }
+}
