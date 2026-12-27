@@ -74,6 +74,11 @@ def dashboard(request):
             'medical_record'
         ).order_by('-analysis_date')
 
+        # Dashboard statistics
+        appointment_count = appointments.count()
+        record_count = records.count()
+        analysis_count = analyses.count()
+
         return render(
             request,
             'doctors/doctor_dashboard.html',
@@ -82,6 +87,10 @@ def dashboard(request):
                 'appointments': appointments,
                 'records': records,
                 'analyses': analyses,
+
+                'appointment_count': appointment_count,
+                'record_count': record_count,
+                'analysis_count': analysis_count,
             }
         )
 

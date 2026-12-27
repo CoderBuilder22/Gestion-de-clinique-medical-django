@@ -1,0 +1,127 @@
+/* ========================================
+   PATIENT LAYOUT
+======================================== */
+
+.patient-layout {
+    min-height: 100vh;
+}
+
+.patient-content {
+    background-color: #f4f8f7;
+}
+
+/* Patient dashboard spacing */
+
+.patient-content > .container {
+    max-width: 100%;
+    padding: 25px 30px;
+    margin: 0 !important;
+}
+
+.patient-content h2 {
+    color: #07543f;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.patient-content h4,
+.patient-content h5,
+.patient-content h6 {
+    color: #07543f;
+    font-weight: 600;
+}
+
+/* Dashboard cards */
+
+.patient-content .card {
+    border: 1px solid #e1eae6;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 15px rgba(7, 84, 63, 0.05);
+    overflow: hidden;
+}
+
+.patient-content .card-header {
+    background-color: #e6f3ee;
+    color: #07543f;
+    border-bottom: 1px solid #e1eae6;
+    padding: 16px 20px;
+}
+
+.patient-content .card-body {
+    padding: 22px;
+}
+
+/* AI Assistant and Messages */
+
+.patient-content .border-success {
+    border: 1px solid #20a58a !important;
+}
+
+.patient-content .border-primary {
+    border: 1px solid #20a58a !important;
+}
+
+.patient-content .text-success,
+.patient-content .text-primary {
+    color: #087456 !important;
+}
+
+.patient-content .btn-success,
+.patient-content .btn-primary {
+    background-color: #087456;
+    border-color: #087456;
+    color: #ffffff;
+}
+
+.patient-content .btn-success:hover,
+.patient-content .btn-primary:hover {
+    background-color: #064d3b;
+    border-color: #064d3b;
+}
+
+/* Tables */
+
+.patient-content .table {
+    background-color: #ffffff;
+}
+
+.patient-content .table thead th {
+    background-color: #07543f;
+    color: #ffffff;
+    border-color: #064332;
+    white-space: nowrap;
+}
+
+.patient-content .table td,
+.patient-content .table th {
+    vertical-align: middle;
+    padding: 12px;
+}
+
+.patient-content .table tbody tr:hover {
+    background-color: #f0f7f4;
+}
+
+/* Medical record items */
+
+.patient-content .border.rounded {
+    border-color: #dce9e3 !important;
+    background-color: #ffffff;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .patient-content > .container {
+        padding: 18px 15px;
+    }
+
+    .patient-content .card-body {
+        padding: 15px;
+    }
+
+    .patient-content .table {
+        min-width: 650px;
+    }
+}

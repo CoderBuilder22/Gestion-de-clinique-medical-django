@@ -46,7 +46,6 @@ INSTALLED_APPS = [
     'patients',
     'doctors',
     'appointments',
-    'billing',
     'medical_records',
     'chatbot',
     'chat',
