@@ -1,21 +1,33 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Appointment
-from .forms import AppointmentForm
-
 from django.db.models import Count, Q
 
-def get_doctor(request):
-    profile = request.user.profile
+from .models import Appointment
+from .forms import AppointmentForm
+from notifications.utils import create_notification
 
-    if profile.role != 'doctor' or not profile.doctor:
+
+def get_doctor(request):
+    profile = getattr(request.user, 'profile', None)
+
+    if not profile or profile.role != 'doctor' or not profile.doctor:
         return None
 
     return profile.doctor
 
 
-from django.db.models import Count, Q
+def notify_patient(patient, title, message):
+    patient_profile = getattr(patient, 'user_profile', None)
+
+    if patient_profile:
+        create_notification(
+            recipient=patient_profile.user,
+            title=title,
+            message=message,
+            notification_type='appointment',
+            target_url='/'
+        )
 
 
 @login_required
@@ -55,10 +67,20 @@ def add_appointment(request):
 
     form = AppointmentForm(request.POST or None)
 
-    if form.is_valid():
+    if request.method == 'POST' and form.is_valid():
+
         appointment = form.save(commit=False)
         appointment.doctor = doctor
         appointment.save()
+
+        notify_patient(
+            patient=appointment.patient,
+            title='New Appointment',
+            message=(
+                f'Dr. {doctor.name} created an appointment '
+                f'for you on {appointment.date}.'
+            )
+        )
 
         return redirect('appointment_list')
 
@@ -82,13 +104,28 @@ def edit_appointment(request, id):
         doctor=doctor
     )
 
+    old_status = appointment.status
+
     form = AppointmentForm(
         request.POST or None,
         instance=appointment
     )
 
-    if form.is_valid():
-        form.save()
+    if request.method == 'POST' and form.is_valid():
+
+        updated_appointment = form.save()
+
+        if old_status != updated_appointment.status:
+
+            notify_patient(
+                patient=updated_appointment.patient,
+                title=f'Appointment {updated_appointment.status}',
+                message=(
+                    f'Your appointment with Dr. {doctor.name} '
+                    f'is now {updated_appointment.status.lower()}.'
+                )
+            )
+
         return redirect('appointment_list')
 
     return render(request, 'appointments/form.html', {
@@ -112,6 +149,7 @@ def delete_appointment(request, id):
     )
 
     if request.method == 'POST':
+
         appointment.delete()
         return redirect('appointment_list')
 

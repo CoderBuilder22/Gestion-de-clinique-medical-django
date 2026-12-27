@@ -1,0 +1,156 @@
+.notifications-page {
+    width: 100%;
+}
+
+.notifications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.notifications-header h2 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #17324d;
+    margin-bottom: 5px;
+}
+
+.notifications-header p {
+    color: #84909c;
+    margin: 0;
+}
+
+.notifications-container {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+.notification-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 15px;
+    border-bottom: 1px solid #edf0f2;
+    transition: background 0.2s;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item:hover {
+    background: #f8faf9;
+}
+
+.notification-item.unread {
+    background: #effaf5;
+    border-left: 4px solid #16845c;
+}
+
+.notification-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 12px;
+    background: #e1f4eb;
+    color: #147653;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-content h5 {
+    color: #24364a;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.notification-content p {
+    color: #657487;
+    margin-bottom: 7px;
+}
+
+.notification-content small {
+    color: #9aa4ae;
+}
+
+.notification-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.empty-notifications {
+    text-align: center;
+    padding: 65px 20px;
+    color: #8995a1;
+}
+
+.empty-notifications i {
+    font-size: 45px;
+    margin-bottom: 15px;
+    display: block;
+}
+
+.empty-notifications h4 {
+    color: #24364a;
+}
+
+
+.notification-bell {
+    position: relative;
+    color: #164d3b;
+    font-size: 23px;
+    text-decoration: none;
+    margin-right: 15px;
+}
+
+.notification-bell:hover {
+    color: #16845c;
+}
+
+.notification-count {
+    position: absolute;
+    top: -7px;
+    right: -10px;
+    background: #dc3545;
+    color: white;
+    border-radius: 50%;
+    min-width: 18px;
+    height: 18px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+}
+
+@media (max-width: 768px) {
+
+    .notifications-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .notification-item {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .notification-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+}

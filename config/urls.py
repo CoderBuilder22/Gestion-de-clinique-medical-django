@@ -18,4 +18,6 @@ urlpatterns = [
     path('chatbot/', include('chatbot.urls')),
 
     path('chat/', include('chat.urls')),
+
+    path('notifications/', include('notifications.urls')),
 ]

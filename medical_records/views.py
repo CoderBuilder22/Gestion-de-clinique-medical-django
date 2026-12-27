@@ -1,14 +1,16 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 
-from .models import MedicalRecord, Prescription , MedicalAnalysis
-from .forms import MedicalRecordForm, PrescriptionForm , MedicalAnalysisForm
+from .models import MedicalRecord, Prescription, MedicalAnalysis
+from .forms import MedicalRecordForm, PrescriptionForm, MedicalAnalysisForm
 
-# Libraries export for generating a PDF
+from notifications.utils import create_notification
+
+# PDF libraries
 from io import BytesIO
 from xml.sax.saxutils import escape
-
-from django.http import HttpResponse
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -23,6 +25,7 @@ from reportlab.platypus import (
     TableStyle
 )
 
+
 def get_doctor(request):
 
     profile = getattr(request.user, 'profile', None)
@@ -31,6 +34,25 @@ def get_doctor(request):
         return None
 
     return profile.doctor
+
+
+def notify_patient(patient, title, message, notification_type):
+
+    patient_profile = getattr(
+        patient,
+        'user_profile',
+        None
+    )
+
+    if patient_profile:
+
+        create_notification(
+            recipient=patient_profile.user,
+            title=title,
+            message=message,
+            notification_type=notification_type,
+            target_url='/'
+        )
 
 
 @login_required
@@ -70,6 +92,13 @@ def add_medical_record(request):
         record.doctor = doctor
         record.save()
 
+        notify_patient(
+            patient=record.patient,
+            title='New Medical Record',
+            message=f'Dr. {doctor.name} added a new medical record.',
+            notification_type='medical_record'
+        )
+
         return redirect('medical_record_list')
 
     return render(request, 'medical_records/form.html', {
@@ -100,6 +129,7 @@ def edit_medical_record(request, id):
     if request.method == 'POST' and form.is_valid():
 
         form.save()
+
         return redirect('medical_record_list')
 
     return render(request, 'medical_records/form.html', {
@@ -125,6 +155,7 @@ def delete_medical_record(request, id):
     if request.method == 'POST':
 
         record.delete()
+
         return redirect('medical_record_list')
 
     return render(request, 'medical_records/confirm_delete.html', {
@@ -173,6 +204,7 @@ def all_prescriptions(request):
         'prescriptions': prescriptions
     })
 
+
 @login_required
 def add_prescription(request, record_id):
 
@@ -194,6 +226,16 @@ def add_prescription(request, record_id):
         prescription = form.save(commit=False)
         prescription.medical_record = record
         prescription.save()
+
+        notify_patient(
+            patient=record.patient,
+            title='New Prescription',
+            message=(
+                f'Dr. {doctor.name} prescribed '
+                f'{prescription.medication_name}.'
+            ),
+            notification_type='prescription'
+        )
 
         return redirect('prescription_list', record_id=record_id)
 
@@ -309,6 +351,17 @@ def add_medical_analysis(request):
     if request.method == 'POST' and form.is_valid():
 
         analysis = form.save()
+
+        notify_patient(
+            patient=analysis.patient,
+            title='New Medical Analysis',
+            message=(
+                f'Dr. {doctor.name} added a new medical analysis: '
+                f'{analysis.analysis_type}.'
+            ),
+            notification_type='analysis'
+        )
+
         return redirect('medical_analysis_list')
 
     return render(request, 'medical_records/analysis_form.html', {
@@ -340,6 +393,7 @@ def edit_medical_analysis(request, id):
     if request.method == 'POST' and form.is_valid():
 
         form.save()
+
         return redirect('medical_analysis_list')
 
     return render(request, 'medical_records/analysis_form.html', {
@@ -365,6 +419,7 @@ def delete_medical_analysis(request, id):
     if request.method == 'POST':
 
         analysis.delete()
+
         return redirect('medical_analysis_list')
 
     return render(request, 'medical_records/analysis_confirm_delete.html', {
@@ -394,7 +449,6 @@ def export_medical_analysis_pdf(request, id):
     patient = analysis.patient
     record = analysis.medical_record
 
-    # Verify that the patient belongs to the medical record
     if patient.patient_id != record.patient_id:
         return HttpResponse(
             "Invalid patient and medical record association.",
@@ -476,7 +530,6 @@ def export_medical_analysis_pdf(request, id):
         elements.append(table)
         elements.append(Spacer(1, 12))
 
-    # Report title
     elements.append(
         Paragraph("MEDICAL ANALYSIS REPORT", title_style)
     )
@@ -490,7 +543,6 @@ def export_medical_analysis_pdf(request, id):
 
     elements.append(Spacer(1, 15))
 
-    # 1. Patient Information
     create_section("1. Patient Information", [
         ("Patient ID", patient.patient_id),
         ("Patient Name",
@@ -500,7 +552,6 @@ def export_medical_analysis_pdf(request, id):
         ("Phone Number", patient.phone),
     ])
 
-    # 2. Medical Record Information
     create_section("2. Medical Record Information", [
         ("Record ID", record.record_id),
         ("Doctor Name", record.doctor.name),
@@ -510,7 +561,6 @@ def export_medical_analysis_pdf(request, id):
          record.created_at.strftime("%d/%m/%Y %H:%M")),
     ])
 
-    # 3. Medical Analysis
     create_section("3. Medical Analysis", [
         ("Analysis ID", analysis.analysis_id),
         ("Analysis Type", analysis.analysis_type),

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="notifications-page">
+
+    <div class="notifications-header">
+        <div>
+            <h2><i class="bi bi-bell"></i> Notifications</h2>
+            <p>Stay updated with your medical activities.</p>
+        </div>
+
+        {% if unread_notifications_count > 0 %}
+        <form method="POST" action="{% url 'mark_all_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check2-all"></i> Mark All as Read
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="notifications-container">
+
+        {% for notification in notifications %}
+
+        <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+
+            <div class="notification-icon">
+
+                {% if notification.notification_type == 'appointment' %}
+                    <i class="bi bi-calendar-check"></i>
+
+                {% elif notification.notification_type == 'message' %}
+                    <i class="bi bi-chat-dots"></i>
+
+                {% elif notification.notification_type == 'medical_record' %}
+                    <i class="bi bi-folder2-open"></i>
+
+                {% elif notification.notification_type == 'prescription' %}
+                    <i class="bi bi-capsule"></i>
+
+                {% elif notification.notification_type == 'analysis' %}
+                    <i class="bi bi-clipboard2-pulse"></i>
+
+                {% endif %}
+
+            </div>
+
+            <div class="notification-content">
+
+                <h5>{{ notification.title }}</h5>
+
+                <p>{{ notification.message }}</p>
+
+                <small>
+                    <i class="bi bi-clock"></i>
+                    {{ notification.created_at|date:"d/m/Y H:i" }}
+                </small>
+
+            </div>
+
+            <div class="notification-actions">
+
+                {% if not notification.is_read %}
+
+                <form method="POST"
+                      action="{% url 'mark_notification_read' notification.notification_id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-sm btn-success">
+                        View
+                    </button>
+
+                </form>
+
+                {% elif notification.target_url %}
+
+                <a href="{{ notification.target_url }}"
+                   class="btn btn-sm btn-outline-success">
+                    View
+                </a>
+
+                {% endif %}
+
+                <form method="POST"
+                      action="{% url 'delete_notification' notification.notification_id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-notifications">
+            <i class="bi bi-bell-slash"></i>
+            <h4>No Notifications</h4>
+            <p>You don't have any notifications yet.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

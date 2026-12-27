@@ -1,22 +1,26 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
-from django.db.models import Q
 from django.utils import timezone
+from django.urls import reverse
 
 from core.models import UserProfile
 from doctors.models import Doctor
-from patients.models import Patient
 from appointments.models import Appointment
+
+from notifications.utils import create_notification
 
 from .models import Conversation, Message
 
 
 def get_user_profile(user):
+
     try:
         return user.profile
+
     except UserProfile.DoesNotExist:
         raise PermissionDenied("User profile not found.")
 
@@ -44,6 +48,58 @@ def get_conversation_for_user(user, conversation_id):
     raise PermissionDenied("You cannot access this conversation.")
 
 
+def notify_message_recipient(conversation, sender):
+
+    profile = get_user_profile(sender)
+
+    if profile.role == 'doctor':
+
+        patient_profile = getattr(
+            conversation.patient,
+            'user_profile',
+            None
+        )
+
+        recipient = (
+            patient_profile.user
+            if patient_profile else None
+        )
+
+    elif profile.role == 'patient':
+
+        doctor_profile = getattr(
+            conversation.doctor,
+            'user_profile',
+            None
+        )
+
+        recipient = (
+            doctor_profile.user
+            if doctor_profile else None
+        )
+
+    else:
+        return
+
+    if recipient:
+
+        create_notification(
+            recipient=recipient,
+            title='New Message',
+            message=(
+                f'You received a new message from '
+                f'{sender.get_full_name() or sender.username}.'
+            ),
+            notification_type='message',
+            target_url=reverse(
+                'conversation_detail',
+                kwargs={
+                    'conversation_id': conversation.conversation_id
+                }
+            )
+        )
+
+
 @login_required
 def conversation_list(request):
 
@@ -58,7 +114,8 @@ def conversation_list(request):
         ).select_related('doctor')
 
         doctor_ids = appointments.values_list(
-            'doctor_id', flat=True
+            'doctor_id',
+            flat=True
         ).distinct()
 
         available_doctors = Doctor.objects.filter(
@@ -103,7 +160,9 @@ def start_conversation(request, doctor_id):
     profile = get_user_profile(request.user)
 
     if profile.role != 'patient' or not profile.patient:
-        raise PermissionDenied("Only patients can start conversations.")
+        raise PermissionDenied(
+            "Only patients can start conversations."
+        )
 
     doctor = get_object_or_404(
         Doctor,
@@ -145,7 +204,6 @@ def conversation_detail(request, conversation_id):
         'sender'
     ).all()
 
-    # Mark received messages as read
     messages.filter(
         is_read=False
     ).exclude(
@@ -188,6 +246,11 @@ def conversation_messages(request, conversation_id):
             content=content
         )
 
+        notify_message_recipient(
+            conversation,
+            request.user
+        )
+
         return JsonResponse({
             'id': message.message_id,
             'content': message.content,
@@ -198,8 +261,6 @@ def conversation_messages(request, conversation_id):
             ).strftime('%d/%m/%Y %H:%M'),
             'is_mine': True
         })
-
-    # GET: retrieve messages and mark received messages as read
 
     messages = conversation.messages.select_related(
         'sender'

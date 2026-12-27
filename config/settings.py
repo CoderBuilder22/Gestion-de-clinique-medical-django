@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'medical_records',
     'chatbot',
     'chat',
+    'notifications',
 ]
 
 MIDDLEWARE = [
@@ -80,10 +81,12 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'notifications.context_processors.notifications_context',
             ],
         },
     },
 ]
+
 
 
 WSGI_APPLICATION = 'config.wsgi.application'
